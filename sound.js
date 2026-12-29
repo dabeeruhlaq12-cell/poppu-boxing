@@ -1,6 +1,7 @@
 // Soft one-shots, a low crowd, a lo-fi loop and three short tunes for the silly breaks.
 const N = { hit: 5, big: 5, body: 3, block: 3, step: 3, ugh: 3, whoosh: [1, 2], snore: [1, 2] }, ONE = 'slap crowd cheer gasp1 laugh1 heart bird fall bell bell1 boing pop music lullaby romance float'.split(' ');
 const ids = k => Array.isArray(N[k]) ? N[k] : Array.from({ length: N[k] }, (_, i) => i);
+ONE.push(...(window.EXTRA_SFX || []));
 export const names = [...ONE, ...Object.keys(N).flatMap(k => ids(k).map(i => k + i))];
 const raw = {}, buf = {}; let ac, bus, rev, crowdG, musG, tuneG, tune, crowdT = .1, musT = .5; export let muted = false;
 export const state = () => ac ? ac.state : 'none';

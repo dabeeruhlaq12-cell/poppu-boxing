@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi-Latn"><head><meta charset="utf-8">
+<title>Chudail daud</title>
+<meta name="claude:search" content="Chudail daud is a third-person 3D running race for one or two players in a haunted old-city lane at night. Players jump hurdles, slap each other across lanes, yank the rival's shorts for bonus points, set them on fire and turn into a flying witch. Two people share one phone or play live from two phones. Also: endless runner race, prank racing game, couple game.">
+<meta property="og:title" content="Chudail daud"><meta property="og:description" content="Do player daud. Hurdles kudo, chaddi kheencho, chudail ban ke udo!">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--red:#d3172b;--blue:#2456c9;--chalk:#f4efe4;--pink:#ff3d8b}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a0709;color:var(--chalk);color-scheme:dark;font:600 17px/1.35 'Barlow Condensed','Arial Narrow',sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,.big,button,input{font-family:Anton,Impact,sans-serif;font-weight:400}
+button{font-size:18px;color:var(--chalk);background:rgba(16,10,12,.74);border:2px solid rgba(244,239,228,.35);border-radius:6px;min-height:48px;padding:6px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hide{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;padding:10px 12px;max-width:1100px;margin:auto}
+#top{display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);gap:8px}
+.bar{height:20px;background:rgba(0,0,0,.6);border:2px solid var(--chalk);border-radius:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0;transform-origin:left;background:var(--red)}.bar i.g{background:#fff;opacity:.75;transition:transform .5s .25s}
+.r .bar i{transform-origin:right;background:var(--blue)}.r .bar i.g{background:#fff}.r{text-align:right}
+.st{height:6px;margin-top:3px;background:rgba(0,0,0,.6);border-radius:2px;overflow:hidden}.st i{display:block;height:100%;background:var(--chalk);transform-origin:left}.r .st i{transform-origin:right}
+.nm{font:400 17px/1.3 Anton,Impact,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000}
+.pt{font:400 27px/1.15 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #000}.pt small{font-size:16px;margin:0 8px}
+#clk{font:400 26px/34px Anton,Impact,sans-serif;text-align:center;background:var(--chalk);color:#160a0c;border-radius:4px;font-variant-numeric:tabular-nums}
+#rd{text-align:center;font-size:15px;text-shadow:0 1px 4px #000}
+#mid{position:fixed;left:0;right:0;top:max(104px,13%);text-align:center;pointer-events:none;padding:0 12px}
+#msg{font-size:clamp(38px,min(12vw,15vh),96px);line-height:1;text-shadow:0 4px 0 #6d0a16,0 8px 26px rgba(0,0,0,.8);opacity:0}
+#msg.p{color:var(--pink);text-shadow:0 4px 0 #58062b,0 8px 26px rgba(0,0,0,.8)}
+#sub{font-size:21px;text-shadow:0 1px 6px #000,0 0 14px #000;min-height:28px;margin-top:6px}
+#tap{position:fixed;left:0;top:0;width:76px;height:76px;margin:-38px;border:4px solid var(--pink);border-radius:50%;pointer-events:none;opacity:0;box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+#tap::after{content:"POPPU";position:absolute;left:50%;top:-28px;transform:translateX(-50%);font:400 20px/1 Anton,Impact,sans-serif;color:var(--pink);text-shadow:0 2px 5px #000}
+#pads{position:fixed;left:0;right:0;bottom:0;padding:8px 10px 14px;display:flex;justify-content:space-between;gap:16px;pointer-events:none;max-width:1200px;margin:auto}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:min(46%,250px);pointer-events:auto}
+.pad button{min-height:56px;font-size:19px;padding:4px;border-color:var(--red);touch-action:none}.pad.b button{border-color:var(--blue)}
+.pad button.hot{background:var(--chalk);color:#160a0c}.pad .w{grid-column:1/-1}.pad .m{background:rgba(120,14,28,.82)}.pad.b .m{background:rgba(24,54,130,.85)}
+.solo .pad.a{width:100%;max-width:620px;margin:auto;grid-template-columns:1fr 1fr 1.2fr}.solo .pad .w{grid-column:auto}
+.gu{grid-column:1/-1;height:12px;border:2px solid var(--chalk);border-radius:3px;overflow:hidden;background:#000}.gu i{display:block;height:100%;background:var(--pink);transform-origin:left;transform:scaleX(0)}
+kbd{display:none;font:600 13px 'Barlow Condensed',sans-serif;opacity:.75;margin-left:5px}@media(hover:hover) and (pointer:fine){kbd{display:inline}}
+#tools{position:absolute;right:10px;top:-48px;display:flex;gap:8px;pointer-events:auto}#tools button{min-width:48px;padding:6px 10px;font-size:15px}
+svg{width:22px;height:22px;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mu .x{display:none}#mu.off .x{display:inline}#mu.off .o{display:none}#mu.off{color:#ff9aa6}
+.fl{position:fixed;left:0;top:0;font:400 26px/1 Anton,Impact,sans-serif;pointer-events:none;text-shadow:0 2px 6px #000;white-space:nowrap}
+.pane{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-start;padding:20px max(20px,5vw) 24px;background:linear-gradient(transparent 36%,rgba(10,5,7,.88) 72%);overflow-y:auto;touch-action:pan-y}
+.pane>*{flex:none}.pane>:first-child{margin-top:auto}
+.pane h1{font-size:clamp(92px,27vw,170px);line-height:.88;color:var(--red);text-shadow:0 5px 0 #5c0812;margin-left:-4px}
+.pane h2{font-size:clamp(38px,10vw,70px);line-height:1.02}.pane p{max-width:36em;margin:8px 0;font-size:19px}
+.modes{display:grid;gap:9px;max-width:430px;margin-top:14px}.modes button{font-size:22px;min-height:58px;text-align:left}
+.go{background:var(--red);border-color:var(--red);font-size:25px;min-height:60px;padding:8px 28px}.go[disabled]{background:#3a2a2d;border-color:#3a2a2d;color:#cbbfc0}
+#setup{background:linear-gradient(transparent 6%,rgba(10,5,7,.8) 34%,rgba(10,5,7,.92))}@media(max-height:560px) and (orientation:portrait){#setup h2,#sNote{display:none}}
+#wa{display:inline-flex;align-items:center;min-height:48px;padding:6px 16px;background:#1f8f4d;color:#fff;border-radius:6px;text-decoration:none;font:400 18px Anton,Impact,sans-serif}#lk{margin-top:8px;max-width:430px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:760px;margin-top:8px}
+.card{border-top:5px solid var(--red);padding-top:8px}.card.b{border-color:var(--blue)}.card label{font-size:16px}
+input{width:100%;font-size:20px;height:48px;padding:0 10px;color:#160a0c;background:var(--chalk);border:0;border-radius:5px;-webkit-user-select:text;user-select:text;touch-action:auto}
+.av{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.av button{font-size:16px;min-height:46px;padding:4px}.av button[aria-pressed=true]{background:var(--chalk);color:#160a0c}
+dl{display:grid;grid-template-columns:auto auto auto;gap:2px 26px;margin:10px 0;justify-content:start;font-size:18px}dl b{font:400 24px/1.2 Anton,Impact,sans-serif}
+@media(max-height:480px){.pane{padding-right:46vw;background:linear-gradient(90deg,rgba(10,5,7,.9) 46%,transparent)}.pane h1{font-size:84px}.pane h2{font-size:34px}.modes{margin-top:8px;gap:6px}.modes button{min-height:48px;font-size:19px}.pad button{min-height:46px;font-size:17px}.pad{width:210px}.solo .pad.a{max-width:560px}#mid{top:84px}#tools{top:auto;bottom:14px;right:50%;transform:translateX(50%)}.solo #tools{right:10px;transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.pane h1{font-size:min(22vw,26vh,150px);color:#f4efe4;text-shadow:0 5px 0 #4a1a72}
+.prog{position:relative;height:8px;margin-top:8px;background:rgba(0,0,0,.6);border-radius:4px;grid-column:1/-1}.prog i{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:2px solid #fff;background:var(--red)}.prog i.b{background:var(--blue)}.prog::after{content:"";position:absolute;right:0;top:-4px;width:4px;height:16px;background:#fff}
+#top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.it{font-size:16px;min-height:22px;text-shadow:0 1px 4px #000}
+.pad{grid-template-columns:1fr 1fr}.pad .j{background:rgba(74,26,114,.85);opacity:.45}.pad .j.on{opacity:1;background:#7b32b8;color:#fff}.pad .m{background:rgba(120,14,28,.82)}
+.solo .pad.a{grid-template-columns:1fr 1fr 1fr;max-width:560px}
+kbd{font-size:12px}#mid{margin-top:26px}#tap{display:none}
+#go3{position:fixed;inset:0;display:none}
+</style></head><body>
+<canvas id="c" aria-label="Bhootiya gali"></canvas>
+<div id="hud" class="hide"><div id="top"><div><div class="nm" id="n0"></div><div class="pt" id="p0">0</div><div class="it" id="t0"></div></div><div class="r"><div class="nm" id="n1"></div><div class="pt" id="p1">0</div><div class="it" id="t1"></div></div><div class="prog"><i id="d0"></i><i class="b" id="d1"></i></div></div></div>
+<div id="mid"><div id="msg" class="big"></div><div id="sub"></div></div>
+<div id="pads" class="hide"><div id="tools"><button id="mu" aria-label="Awaaz band ya chalu"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="o" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button><button id="pa" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="qu" class="hide">Bahar niklo</button></div><div class="pad a" id="c0"></div><div class="pad b" id="c1"></div></div>
+<section class="pane" id="start"><h1>Chudail daud</h1><p>Hurdles kudo, ek doosre ko pareshan karo. Peeche se chaddi kheenchi toh 1000 points!</p>
+ <div class="modes"><button class="go" id="mDuo" disabled>Loading 0%</button><button id="mNet" disabled>Do phone, online</button><button id="mSolo" disabled>Akele khelo</button><button id="mBox">Poppu boxing khelo</button></div><p id="best"></p></section>
+<section class="pane hide" id="setup"><h2 id="sTitle"></h2><p id="sNote"></p><div class="cards">
+ <div class="card"><label for="i0" id="l0">Player 1, left side</label><input id="i0" enterkeyhint="done" placeholder="Naam" maxlength="12" autocomplete="off" spellcheck="false"><div class="av" id="a0"></div></div>
+ <div class="card b" id="card1"><label for="i1">Player 2, right side</label><input id="i1" enterkeyhint="done" placeholder="Naam" maxlength="12" autocomplete="off" spellcheck="false"><div class="av" id="a1"></div></div></div>
+ <div class="row"><button class="go" id="fight">Bhaago!</button><button id="alt" class="hide">Akele khelo</button><button id="back">Wapas</button></div><div id="inv" class="hide"><div class="row"><button id="cp">Link copy karo</button><a id="wa" target="_blank" rel="noopener">WhatsApp par bhejo</a></div><input id="lk" readonly aria-label="Game ka link" class="hide" value=""></div></section>
+<section class="pane hide" id="end"><h2 id="et"></h2><p id="ep"></p><dl id="es"></dl><div class="row"><button class="go" id="nx">Phir se daud</button><button id="home">Menu</button></div></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script>addEventListener('error',function(e){if(e.target&&e.target.tagName=='LINK')return;var b=document.getElementById('mDuo');if(b&&b.disabled&&!window.__ok){b.disabled=false;b.textContent='Load nahi hua. Dobara try karo';b.onclick=function(){location.reload()}}},true)</script>
+<script type="module" src="race.js"></script>
+</body></html>

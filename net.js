@@ -11,7 +11,7 @@ export class Net {
   hello() { this.put({ on: 1, ...this.h.me(), vs: this.peer, rd: this.isReady ? (this.st.rd || 1) : 0 }); }
   scan() {
     if (!this.live) return; const all = this.room.peers(), me = all.find(p => p.sameTab), L = all.filter(p => !p.sameTab && p.kind === 'viewer' && p.presence && p.presence.px && p.presence.px.on); let o = this.peer && L.find(p => p.peer === this.peer);
-    if (this.peer && !o) { clearTimeout(this.gt); if (!this.lostAt) this.lostAt = Date.now(); const was = this.peer; this.gt = setTimeout(() => { if (this.live && this.peer === was && !this.room.peers().some(p => p.peer === was && p.presence.px && p.presence.px.on)) { this.peer = null; this.isReady = false; this.last = {}; this.lostAt = 0; this.put({ vs: null, rd: 0, go: null }); this.h.gone(); this.h.status('Partner ka intezaar...', false); this.scan(); } }, 3000); return; }
+    if (this.peer && !o) { if (this.lostAt) return; clearTimeout(this.gt); this.lostAt = Date.now(); const was = this.peer; this.gt = setTimeout(() => { if (this.live && this.peer === was && !this.room.peers().some(p => p.peer === was && p.presence.px && p.presence.px.on)) { this.peer = null; this.isReady = false; this.last = {}; this.lostAt = 0; this.put({ vs: null, rd: 0, go: null }); this.h.gone(); this.h.status('Partner ka intezaar...', false); this.scan(); } }, 3000); return; }
     this.lostAt = 0; if (!o) { o = L.find(p => me && p.presence.px.vs === me.peer) || L.find(p => !p.presence.px.vs); if (!o || !me) return; this.peer = o.peer; this.host = me.peer < o.peer; this.last = {}; this.put({ vs: o.peer }); this.h.status('Mil gaye! Dono "ready" dabao.', true); }
     this.read(o.presence.px, me);
   }

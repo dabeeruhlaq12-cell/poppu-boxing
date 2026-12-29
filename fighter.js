@@ -92,6 +92,14 @@ let foldN; function folds() {
   const im = x.createImageData(S, S), q = (a, b) => h[((b + S) % S) * S + (a + S) % S]; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4; im.data[k] = 128 - (q(i + 1, j) - q(i - 1, j)) * 62; im.data[k + 1] = 128 + (q(i, j + 1) - q(i, j - 1)) * 62; im.data[k + 2] = 235; im.data[k + 3] = 255; }
   x.putImageData(im, 0, 0); foldN = new THREE.CanvasTexture(c); foldN.wrapS = foldN.wrapT = THREE.RepeatWrapping; foldN.repeat.set(4, 1); return foldN;
 }
+function kacchaTexture() { // patta-patti
+  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#f1eee4'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < W; i += 32) { x.fillStyle = '#2b5fae'; x.fillRect(i, 0, 11, H); x.fillStyle = '#c23b45'; x.fillRect(i + 19, 0, 3, H); }
+  for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * .06})`; x.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+  x.fillStyle = '#e4dfd0'; x.fillRect(0, 0, W, 46); for (let i = 0; i < W; i += 9) { x.fillStyle = 'rgba(0,0,0,.13)'; x.fillRect(i, 0, 3, 46); } x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, 46, W, 3);
+  x.font = '74px Anton, Impact, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#c4122a'; x.fillText('OOPS', W / 2, 172);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = 2; t.anisotropy = 8; return t;
+}
 const tl = new THREE.TextureLoader();
 export const tex = (n, srgb = true) => { const t = tl.load('tex/' + n); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
@@ -149,13 +157,15 @@ outgoingLight+=diffuseColor.rgb*vec3(.5,.13,.07)*fr*(.25+dot(reflectedLight.dire
       must: hair('must.png', 0x443c36), beard: hair('beard.png', 0x4a433e), hair: hair({ bunty: 'hair01.png', raja: 'hair04.png', rani: 'hairp.png', pappu: 'hair04.png' }[data.id], { bunty: 0x3a322c, raja: 0x2c2826, rani: 0x4a3830, pappu: 0xffffff }[data.id]),
       lash: std({ map: tex('lash.png'), color: 0x221814, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 1 }), top: std({ map: tex('top.jpg'), normalMap: tex('top_n.jpg', false), color: look.main, side: THREE.DoubleSide, roughness: .7 })
     };
+    if (look.race) { mats.kaccha = std({ map: kacchaTexture(), side: THREE.DoubleSide, roughness: .9, normalMap: folds(), normalScale: new THREE.Vector2(.5, .5) }); mats.hands = mats.skin; }
     this.meshes = {};
-    for (const [k, p] of Object.entries(data.parts)) {
+    for (const [k, p] of Object.entries(data.parts)) { if (!mats[k]) continue;
       const g = (geoC[data.id] ??= {})[k] ??= partGeometry(p), m = new THREE.SkinnedMesh(g, mats[k]); m.layers.enable(0); m.frustumCulled = false; m.castShadow = !['brow', 'eye', 'teeth', 'tongue', 'lash'].includes(k); m.receiveShadow = true;
       m.bind(this.skel, new THREE.Matrix4()); m.bindMode = 'attached'; this.group.add(m); this.meshes[k] = m;
     }
     const gm = gloveMaterial(look.glove); this.gm = gm;
     this.gl = [1, -1].map(s => { const g = new THREE.Mesh(geoC['g' + s] ??= gloveGeometry(M, s < 0), gm); g.scale.setScalar(this.S * .97); g.castShadow = g.receiveShadow = true; this.group.add(g); return g; });
+    if (look.race) { this.gl.forEach(g => { g.visible = false; }); this.meshes.kaccha.visible = false; this.meshes.hands.geometry.getAttribute('cav') || this.meshes.hands.geometry.setAttribute('cav', new THREE.BufferAttribute(new Float32Array(this.meshes.hands.geometry.attributes.position.count), 1)); }
     this.exprW = [0, 0, 0, 0, 0]; this.exprT = [0, 0, 0, 0]; this.blink = 2; this.mats = mats;
     // bind frames for IK
     const I = this.idx, j = a => J[I[a]], bf = (a, b, c, n) => { const d1 = j(b).clone().sub(j(a)), d2 = j(c).clone().sub(j(b)); const nn = n || V().crossVectors(d1, d2).normalize(); return { l1: d1.length(), l2: d2.length(), i1: basis(d1, nn, new THREE.Matrix4()).clone().invert(), i2: basis(d2, nn, new THREE.Matrix4()).clone().invert() }; };
@@ -168,7 +178,7 @@ outgoingLight+=diffuseColor.rgb*vec3(.5,.13,.07)*fr*(.25+dot(reflectedLight.dire
   dispose() { this.scene.remove(this.group); const keep = [leatherN, foldN]; for (const m of [...Object.values(this.mats), this.gm]) { for (const k of ['map', 'normalMap']) if (m[k] && !keep.includes(m[k])) m[k].dispose(); m.dispose(); } this.skel.dispose(); }
   reset() {
     this.pos = V(0, 0, 0); this.yaw = 0; this.yawT = 0; this.crouch = .07; this.fall = 0; this.lean = 0; this.leanT = 0; this.twist = 0; this.twistT = 0; this.headDown = .1; this.fallSide = 1;
-    this.h = [V(.13, 1.45, .33), V(-.13, 1.42, .27)]; this.hT = this.h.map(a => a.clone()); this.hR = [12, 12]; this.fist = [0, 0]; this.worldT = [null, null]; this.worldK = [0, 0]; this.crouchT = .07; this.air = 0; this.sleep = 0; this.pos.y = 0;
+    this.h = [V(.13, 1.45, .33), V(-.13, 1.42, .27)]; this.hT = this.h.map(a => a.clone()); this.hR = [12, 12]; this.fist = [0, 0]; this.worldT = [null, null]; this.worldK = [0, 0]; this.crouchT = .07; this.air = 0; this.sleep = 0; this.pos.y = 0; this.run = 0; this.ph = 0; this.tuck = 0; this.reach = 0; this.butt = 0; this.wild = 0;
     this.feet = null; this.t = Math.random() * 9; this.sway = 1; this.lookCam = 1; for (const k in this.sp) this.sp[k].x = this.sp[k].v = 0;
   }
   impact(point, dir, amp, r = .02) { this.u.uP.value.copy(point); this.u.uR.value = r; this.imp.t = 0; this.imp.a = amp; this.imp.d.copy(dir); }
@@ -190,7 +200,7 @@ outgoingLight+=diffuseColor.rgb*vec3(.5,.13,.07)*fr*(.25+dot(reflectedLight.dire
     const toW = v => v.clone().applyQuaternion(Y).add(this.pos);
     // pelvis
     const bounce = Math.abs(Math.sin(t * 3.4)) * .022 * bob, fz = f * f * (3 - 2 * f), knee = Math.sin(Math.min(f * 1.6, 1) * Math.PI * .5);
-    const p = V(Math.sin(t * 1.7) * .035 * bob + sp.px.x, (this.hipH - this.crouch * S - .015 + bounce + sp.hop.x) * (1 - knee) + .125 * knee, sp.pz.x + sp.hipz.x - fz * .42);
+    const p = V(Math.sin(t * 1.7) * .035 * bob + sp.px.x, (this.hipH - this.crouch * S - .015 + bounce + sp.hop.x + (this.run ? Math.abs(Math.sin(this.ph)) * .07 * this.run - .05 : 0)) * (1 - knee) + .125 * knee, sp.pz.x + sp.hipz.x - fz * .42);
     B.root.position.copy(toW(p));
     const E = new THREE.Euler();
     B.root.quaternion.copy(Y).multiply(_q.setFromEuler(E.set(this.lean * .45 - fz * 1.5 - sp.hipz.x * 1.6 + sp.bp.x * .25, this.twist * .35 + sp.by.x * .3 - .28 * up * this.sway, fz * .16 * this.fallSide, 'YXZ')));
@@ -206,7 +216,10 @@ outgoingLight+=diffuseColor.rgb*vec3(.5,.13,.07)*fr*(.25+dot(reflectedLight.dire
     const des = [V(.13, 0, .17), V(-.17, 0, -.17)].map((v, i) => { v.multiplyScalar(S); if (f > 0) { v.lerp(V(i ? -.24 : .2, 0, .42 + i * .1), knee); } return toW(v.add(V(sp.px.x * .6, 0, sp.pz.x * .7))); });
     if (!this.feet) this.feet = des.map(d => ({ p: d.clone(), a: d.clone(), b: d.clone(), t: 1, y: this.yaw, ya: this.yaw }));
     this.stepped = 0;
-    this.feet.forEach((F, i) => {
+    if (this.run) [0, 1].forEach(i => { // running cycle
+      const s = i ? 'R' : 'L', a = this.ph + i * Math.PI, st = .46 * this.run * S, k = this.tuck, z = Math.cos(a) * st * (1 - k) + (i ? -.18 : .3) * k, lift = (Math.max(0, -Math.sin(a)) * .34 + Math.max(0, -Math.cos(a)) * .16) * this.run * (1 - k) + (.42 + i * .1) * k, T = toW(V((i ? -.1 : .1) * S, 0, z - .02)); T.y = this.pos.y + this.footH + lift * S;
+      const fw = V(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.limb(this.ik['l' + s], 'upperleg01.' + s, 'lowerleg01.' + s, T, V(fw.x, .35, fw.z)); _q.setFromAxisAngle(UP, this.yaw).multiply(_q2.setFromAxisAngle(V(1, 0, 0), Math.max(0, -Math.cos(a)) * 1.0 * this.run * (1 - k) - Math.max(0, Math.cos(a)) * .3 * this.run + k * .3)); this.setWorldQ(B['foot.' + s], _q.clone()); const F = this.feet[i]; F.p.copy(T); F.t = 1; F.y = this.yaw;
+    }); else this.feet.forEach((F, i) => {
       const o = this.feet[1 - i], dy = Math.abs(this.yaw - F.y);
       if (F.t >= 1 && o.t > .55 && (F.p.distanceTo(des[i]) > .075 || dy > .5)) { F.a.copy(F.p); F.t = 0; F.ya = F.y; }
       if (F.t < 1) { F.t = Math.min(1, F.t + dt * 6.5); const k = F.t * F.t * (3 - 2 * F.t); F.p.lerpVectors(F.a, des[i], k); F.lift = Math.sin(F.t * Math.PI) * .06; F.y = lerp(F.ya, this.yaw, k); if (F.t >= 1) this.stepped = 1; } else F.lift = 0;
@@ -220,7 +233,8 @@ outgoingLight+=diffuseColor.rgb*vec3(.5,.13,.07)*fr*(.25+dot(reflectedLight.dire
       const sd = i ? -1 : 1; this.h[i].lerp(this.hT[i], 1 - Math.exp(-this.hR[i] * dt)); const v = this.h[i].clone().multiplyScalar(S);
       v.y -= (this.crouch * .6 - bounce) * up; v.x += Math.sin(t * 3.4 + i) * .008 * bob; v.y += Math.sin(t * 3.9 + i * 2) * .008 * bob;
       v.x += sp.px.x + sp.hy.x * .05; v.z += sp.pz.x + this.lean * .12; let w = toW(v); if (this.worldT[i] && this.worldK[i] > 0) w.lerp(this.worldT[i], this.worldK[i]); if (f > 0) { const q = toW(this.sleep ? V(sd * .13, .36, -.62) : V(sd * .55, .12, -.75 - i * .2)); w.lerp(q, knee); w.y = Math.max(w.y, .1); }
-      const pole = V(sd * (.55 + this.fist[i] * .5), -1 + this.fist[i] * .5, -.25).applyQuaternion(Y); if (f > .4) pole.set(sd, .1, .3);
+      if (this.run) { const a2 = this.ph + (i ? 0 : Math.PI), c = Math.cos(a2), n = V(sd * (.27 - .05 * Math.max(0, c)), 1.12 + .13 * c, .1 + .33 * c), wv = this.wild; if (wv) n.lerp(V(sd * (.42 + .1 * Math.sin(t * 19 + i)), 1.72 + .16 * Math.sin(t * 23 + i * 2), .1), wv); if (this.butt) n.lerp(V(sd * .13, .97, -.2 + .05 * Math.sin(t * 30 + i * 3)), this.butt); if (this.reach) n.lerp(V(sd * .14, 1.0, .62), this.reach); n.multiplyScalar(S); n.y += Math.abs(Math.sin(this.ph)) * .05; w = toW(n); }
+      const pole = this.run ? V(sd * (.45 + this.butt), -.35 + this.wild, -1).applyQuaternion(Y) : V(sd * (.55 + this.fist[i] * .5), -1 + this.fist[i] * .5, -.25).applyQuaternion(Y); if (f > .4) pole.set(sd, .1, .3);
       const r = this.limb(this.ik['a' + s], 'upperarm01.' + s, 'lowerarm01.' + s, w, pole), G = this.gl[i];
       const back = V(sd * (1 - this.fist[i]), this.fist[i] * 1.1 + .05, .25).applyQuaternion(Y), y = r.d2, z = back.addScaledVector(y, -back.dot(y)).normalize(), x = V().crossVectors(y, z);
       _m.makeBasis(x, y, z); G.quaternion.setFromRotationMatrix(_m); G.position.copy(r.T).addScaledVector(y, .012);
