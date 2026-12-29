@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poppu room check</title><meta name="robots" content="noindex"><pre id="o">running</pre>
+<script type="module">
+const o=document.getElementById('o'),L=t=>{o.textContent+='\n'+t};
+L('webgl2 '+!!document.createElement('canvas').getContext('webgl2'));
+try{const m=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js');L('three '+m.REVISION)}catch(e){L('three FAIL '+e.message)}
+try{const{webRoom}=await import('./webroom.js');const a=await webRoom();L('A joined');const b=await webRoom();L('B joined');let n=0,sum=0;a.onPeers(()=>{for(const p of a.peers())if(!p.sameTab&&p.presence.t&&p.presence.t!==a.l){a.l=p.presence.t;n++;sum+=performance.now()-p.presence.t}});
+for(let i=0;i<40;i++){b.presence({t:performance.now()});await new Promise(r=>setTimeout(r,120))}await new Promise(r=>setTimeout(r,900));L('received '+n+' of 40, average delay '+Math.round(sum/n)+' ms');a.close();b.close();L('DONE')}catch(e){L('room FAIL '+e.message)}
+</script>

@@ -29,7 +29,7 @@ const LADDER = [
 
 // ---------- renderer ----------
 const canvas = $('c'); let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch (e) { $('mDuo').textContent = 'Is phone ya browser mein 3D nahi chal raha'; throw e; }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch (e) { window.__ok = 1; $('mDuo').textContent = 'Is browser mein 3D nahi chal raha'; throw e; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.04; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(true); say('Ruko...', '3D wapas aa raha hai', 0, 9); }); canvas.addEventListener('webglcontextrestored', () => location.reload());
 let dpr = Math.min(devicePixelRatio || 1, touch ? 1.75 : 2);
@@ -156,17 +156,17 @@ function brain(p, dt) {
 const F_ok = q => Math.cos(q.F.yaw - q.yb) < -.3;
 
 // ---------- silly breaks ----------
-let bag = []; function startBreak(k) { if (!k) { if (!bag.length) bag = [...KINDS].sort(() => Math.random() - .5); k = bag.pop(); } B.k = k; B.t = 0; B.n++; B.D = k === 'kambal' ? 7.4 : 6.2; silly.D = B.D; silly.start(k); P.forEach(p => { p.act = null; p.dg = 0; release(p); p.flinch = 0; p.rec = 0; }); snd.song(SONG[k]); say(LINES[k][0], '', 0, 1.3); if (k === 'phool') snd.play('bird', { g: .4, at: .6 }); }
+let bag = []; function startBreak(k) { if (!k) { if (!bag.length) bag = ['phool', 'udna', 'kambal']; k = bag.pop(); } B.k = k; B.t = 0; B.n++; B.D = k === 'kambal' ? 7.4 : 6.2; silly.D = B.D; silly.start(k); P.forEach(p => { p.act = null; p.dg = 0; release(p); p.flinch = 0; p.rec = 0; }); snd.song(SONG[k]); say(LINES[k][0], '', 0, 1.3); if (k === 'phool') snd.play('bird', { g: .4, at: .6 }); }
 function tickBreak(dt) {
   B.t += dt; const t = B.t, D = B.D; if (!B.s && t > 1.3) { B.s = 1; say('', LINES[B.k][1], 0, 2.2); } if (B.k === 'kambal' && t > 2 && t < D - 1.2 && t > (B.z || 0)) { B.z = t + 1.15; const p = P[(B.q = 1 - (B.q || 0))]; snd.play('snore', { g: .42, pan: p.s * .4, r: p.i ? 1.15 : .92 }); floatT('Zzz', p.F.worldPos('head').add(V(0, .15, 0)), '#cfe0ff', 30); }
   silly.pose(P.map(p => p.F), t, D); if (t > D - .5 && !B.w) { B.w = 1; snd.song(null); snd.play('bell', { g: .5 }); }
-  if (t >= D) { silly.stop(); B.k = null; B.s = B.w = 0; B.z = 0; B.next = rnd(15, 21); P.forEach(p => { p.F.fall = 0; p.F.sleep = 0; p.F.fallSide = 1; p.think = rnd(.3, .7); p.st = 100; }); say('Serious!', 'Fight!', 0, .9); shake = .6; }
+  if (t >= D) { silly.stop(); B.k = null; B.s = B.w = 0; B.z = 0; B.next = rnd(10, 14); P.forEach(p => { p.F.fall = 0; p.F.sleep = 0; p.F.fallSide = 1; p.think = rnd(.3, .7); p.st = 100; }); say('Serious!', 'Fight!', 0, .9); shake = .6; }
 }
 
 // ---------- rounds ----------
 const ROUND = () => kind === 'solo' ? 90 : 60;
 function startRound(fresh) {
-  if (fresh) { G.round = 1; G.wins = [0, 0]; P.forEach(p => p.reset(true)); B.next = 13; bag = []; } silly.stop(); B.k = null; B.s = B.w = 0; if (snd.state() !== 'none') snd.song(null);
+  if (fresh) { G.round = 1; G.wins = [0, 0]; P.forEach(p => p.reset(true)); B.next = 7; } B.next = Math.min(B.next, 8); silly.stop(); B.k = null; B.s = B.w = B.z = 0; if (snd.state() !== 'none') snd.song(null);
   P.forEach(p => { p.reset(kind === 'solo'); p.F.reset(); p.F.pos.x = p.s * .62; p.F.yaw = p.F.yawT = p.yb; p.F.u.uBruise.value = 0; p.F.u.uSweat.value = .3; }); if (kind === 'solo') P[0].pt = G.carry || 0;
   Object.assign(G, { time: ROUND(), over: 0, winner: -1, go: 2.3, lt: 0 }); paused = false; mode = 'fight'; for (const i of ['start', 'setup', 'end', 'qu']) show(i, 0); for (const i of ['hud', 'pads']) show(i, 1); document.body.classList.toggle('solo', kind !== 'duo'); show('c1', kind === 'duo'); $('n0').textContent = label(P[0]); $('n1').textContent = label(P[1]);
   say(kind === 'solo' ? label(P[1]) : 'Round ' + G.round, kind === 'solo' ? 'Fight ' + (level + 1) + ' of ' + LADDER.length : label(P[0]) + ' vs ' + label(P[1]), 0, 1.7); snd.play('bell', { g: .45, at: 1.5 }); snd.play('cheer', { g: .4 }); hype = .8;
@@ -238,7 +238,7 @@ function step(real) {
     if (G.go > 0) { const g = G.go; G.go -= dt; if (g > .6 && G.go <= .6) say('Fight!', '', 0, .8); }
     if (B.k) { tickBreak(dt); if (net) net.tick(P[0]); } else { if (P[1].ai) brain(P[1], dt); P.forEach(p => tickP(p, dt)); if (net) net.tick(P[0]);
       if (!G.over && G.go <= 0 && !P[0].down && !P[1].down) { G.time = Math.max(0, G.time - dt); if (G.time <= 5 && Math.ceil(G.time) !== G.lt) { G.lt = Math.ceil(G.time); snd.play('heart', { g: .5 }); } if (G.time <= 0 && (!net || net.host)) { const [a, b] = P; endRound(kind === 'solo' ? (a.hp / a.max >= b.hp / b.max ? 0 : 1) : a.pt === b.pt ? -1 : a.pt > b.pt ? 0 : 1, 'time'); }
-        B.next -= dt; if (B.next <= 0 && G.time > 9 && (!net || net.host) && P.every(p => !p.act && !p.back && !p.dg)) { startBreak(); if (net) net.brk(B.k); } } }
+        B.next -= dt; if (B.next <= 0 && G.time > 5 && (!net || net.host) && P.every(p => !p.back)) { startBreak(); if (net) net.brk(B.k); } } }
     if (G.over) { G.after -= real; if (G.after <= 0 && !G.done2) { G.done2 = 1; afterRound(); } } else G.done2 = 0;
   } else if (P[0].F) P.forEach((p, i) => { const F = p.F, c = (T + i * 3.1) % 6.2; F.pos.x = damp(F.pos.x, p.s * (mode === 'over' ? .5 : .46), 4, dt); F.yawT = mode === 'over' ? p.yb : p.yb * .42; F.lookCam = 1; F.headDown = .05; F.crouchT = .06; F.leanT = .03; F.twistT = 0; F.worldK = [0, 0]; if (mode === 'over') { if (!p.down) { arm(F, POSE.idle, 6); F.face(0, 0, 0, .6); } } else if (c < 4.4) { arm(F, POSE.idle, 8); F.face(.6); } else if (c < 4.9) { F.hT[0].set(.02, 1.45, .7); F.fist = [1, 0]; F.hR[0] = 20; F.twistT = -.4; } else { arm(F, POSE.hurt, 6); F.face(0, 0, 0, 1); } });
   silly.update(dt, P.map(p => p.F)); P.forEach(p => { const e = other(p).F.worldPos('head', tgt); look.position.copy(mode === 'fight' || mode === 'over' ? e : cam.position); if (G.over && G.winner === p.i && mode === 'fight') look.position.copy(cam.position); p.F.update(dt, look); if (p.F.stepped && mode === 'fight' && !B.k) snd.play('step', { g: .14, pan: p.s * .3 }); });
